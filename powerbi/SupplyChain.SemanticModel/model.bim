@@ -1,0 +1,970 @@
+{
+  "name": "SupplyChain",
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "Calendar",
+        "lineageTag": "a1e52238-b98a-5aac-ad84-d2227623f0b2",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "lineageTag": "0ba72e2f-7ed5-5d87-a394-6eddd906df86",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "isKey": true
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "sourceColumn": "Year",
+            "lineageTag": "2e97efe5-685d-59da-8d66-f8350bc43cd7",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fiscal year",
+            "dataType": "string",
+            "sourceColumn": "Fiscal year",
+            "lineageTag": "c489504d-0c15-5bd3-bf02-5c2e33e83174",
+            "summarizeBy": "none",
+            "sortByColumn": "Year"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Calendar",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Start = #date(2016, 1, 1),",
+                "    Finish = #date(2025, 12, 31),",
+                "    Dates = List.Dates(Start, Duration.Days(Finish - Start) + 1, #duration(1, 0, 0, 0)),",
+                "    CalendarTable = Table.FromColumns({Dates}, type table [Date = date]),",
+                "    WithYear = Table.AddColumn(CalendarTable, \"Year\", each Date.Year([Date]), Int64.Type),",
+                "    FiscalYear = Table.AddColumn(WithYear, \"Fiscal year\", each Text.From([Year], \"en-US\"), type text)",
+                "in",
+                "    FiscalYear"
+              ]
+            }
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "Annual",
+        "lineageTag": "71d55f54-d40a-527d-8e56-2315e2f3351e",
+        "columns": [
+          {
+            "name": "period_end",
+            "dataType": "dateTime",
+            "sourceColumn": "period_end",
+            "lineageTag": "08929fd3-30dd-5137-849d-e01cb546297e",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "sales_m",
+            "dataType": "int64",
+            "sourceColumn": "sales_m",
+            "lineageTag": "ca889891-2c51-54c3-8845-eb3de79b16ce",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "cogs_m",
+            "dataType": "int64",
+            "sourceColumn": "cogs_m",
+            "lineageTag": "81fb85a5-74b2-5621-a11c-70ae1ef62508",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "stock_m",
+            "dataType": "int64",
+            "sourceColumn": "stock_m",
+            "lineageTag": "0f348d8b-ddab-5f2f-8a45-882a61a59b58",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "raw_m",
+            "dataType": "int64",
+            "sourceColumn": "raw_m",
+            "lineageTag": "002a7b12-cd1f-538e-9003-ad265dcfd85b",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "goods_m",
+            "dataType": "int64",
+            "sourceColumn": "goods_m",
+            "lineageTag": "77f7e56c-41fd-5119-a385-e13036753293",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "advances_m",
+            "dataType": "int64",
+            "sourceColumn": "advances_m",
+            "lineageTag": "6bb98103-af86-579e-b5bf-7cb965788cbe",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ar_m",
+            "dataType": "int64",
+            "sourceColumn": "ar_m",
+            "lineageTag": "d6c61b80-5e2b-5306-9b28-f035517a6a92",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ap_m",
+            "dataType": "int64",
+            "sourceColumn": "ap_m",
+            "lineageTag": "f06056fa-39ac-555f-91fc-1b72d3c08b45",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Annual",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Connection = PostgreSQL.Database(ServerName, DatabaseName,",
+                "        [CreateNavigationProperties = false, CommandTimeout = #duration(0, 0, 5, 0)]),",
+                "    ViewData = Connection{[Schema = \"basf_scm\", Item = \"v_annual\"]}[Data],",
+                "    // Keep only analytic columns. URLs and audit fields remain in PostgreSQL.",
+                "    Projected = Table.SelectColumns(ViewData, {\"period_end\", \"sales_m\", \"cogs_m\", \"stock_m\", \"raw_m\", \"goods_m\", \"advances_m\", \"ar_m\", \"ap_m\"}),",
+                "    // M evaluates only the selected branch. This frozen copy comes from the tested SQL view.",
+                "    Snapshot = #table(",
+                "        {\"period_end\", \"sales_m\", \"cogs_m\", \"stock_m\", \"raw_m\", \"goods_m\", \"advances_m\", \"ar_m\", \"ap_m\"},",
+                "        {",
+                "            {#date(2016, 12, 31), 57550, 39265, 10005, 3107, 6808, 90, 10952, 4610},",
+                "            {#date(2017, 12, 31), 64475, 43929, 10303, 3255, 6979, 69, 11190, 4971},",
+                "            {#date(2018, 12, 31), 60220, 42914, 12166, 3541, 8507, 118, 10665, 5122},",
+                "            {#date(2019, 12, 31), 59316, 43061, 11223, 3379, 7742, 102, 9093, 5087},",
+                "            {#date(2020, 12, 31), 59149, 44040, 10010, 3105, 6784, 121, 9466, 5291},",
+                "            {#date(2021, 12, 31), 78598, 58801, 13868, 4414, 9337, 117, 11942, 7826},",
+                "            {#date(2022, 12, 31), 87327, 66260, 16028, 5255, 10686, 87, 12055, 8434},",
+                "            {#date(2023, 12, 31), 68902, 52200, 13876, 4543, 9257, 75, 10414, 6741},",
+                "            {#date(2024, 12, 31), 61444, 46225, 13681, 4602, 8980, 99, 10393, 6923},",
+                "            {#date(2025, 12, 31), 59657, 45298, 12168, 4201, 7857, 110, 8325, 5484}",
+                "        }),",
+                "    Input = if SourceMode = \"Snapshot\" then Snapshot else Projected,",
+                "    Typed = Table.TransformColumnTypes(Input, {{\"period_end\", type date}, {\"sales_m\", Int64.Type}, {\"cogs_m\", Int64.Type}, {\"stock_m\", Int64.Type}, {\"raw_m\", Int64.Type}, {\"goods_m\", Int64.Type}, {\"advances_m\", Int64.Type}, {\"ar_m\", Int64.Type}, {\"ap_m\", Int64.Type}}, \"en-US\"),",
+                "    Result = Table.SelectRows(Typed, each [period_end] <> null and [sales_m] > 0 and [cogs_m] > 0)",
+                "in",
+                "    Result"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Inventory",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[stock_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "174112d5-49c1-5f91-97df-9f48e669e25c",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Raw materials",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[raw_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "330ea8be-24ef-5608-b4bd-118b35246920",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Goods and WIP",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[goods_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "cc7db0d7-78ad-5a50-baf9-1732d9434c9c",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Advances",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[advances_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "c882a7a8-0e33-5c5d-ad82-84a6fb51c2e7",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Trade AR",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[ar_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "eee759c0-07fb-5801-ad8e-59debae0f2ac",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Trade AP",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[ap_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "16d1f146-c380-5e30-82a4-1860631d4bbc",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Sales",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[sales_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "21a06e60-b5ae-53d5-bc14-48ff62dd35b8",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Cost of sales",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Annual'[cogs_m] ), 'Annual'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Amounts",
+            "lineageTag": "f2bf2dc4-82ed-5ffb-a305-4e1238749afe",
+            "description": "EUR million for the latest visible fiscal year."
+          },
+          {
+            "name": "Inventory PY",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN IF ( NOT ISBLANK ( d ),",
+              "    CALCULATE (",
+              "        CALCULATE ( [Inventory], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),",
+              "        REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d",
+              "    )",
+              ")"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "72a2f32c-9e9f-55cb-a554-ef7591bbaad2"
+          },
+          {
+            "name": "Trade AR PY",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN IF ( NOT ISBLANK ( d ),",
+              "    CALCULATE (",
+              "        CALCULATE ( [Trade AR], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),",
+              "        REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d",
+              "    )",
+              ")"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "60919d89-f096-58e9-8983-be91349a3875"
+          },
+          {
+            "name": "Trade AP PY",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN IF ( NOT ISBLANK ( d ),",
+              "    CALCULATE (",
+              "        CALCULATE ( [Trade AP], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),",
+              "        REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d",
+              "    )",
+              ")"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "ee4a698f-9f5b-596a-ae0a-5afc1150bdec"
+          },
+          {
+            "name": "Sales PY",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN IF ( NOT ISBLANK ( d ),",
+              "    CALCULATE (",
+              "        CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),",
+              "        REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d",
+              "    )",
+              ")"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "662df210-420e-5b27-864d-808beb222f61"
+          },
+          {
+            "name": "Cost of sales PY",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN IF ( NOT ISBLANK ( d ),",
+              "    CALCULATE (",
+              "        CALCULATE ( [Cost of sales], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),",
+              "        REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d",
+              "    )",
+              ")"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "7d425ea7-f17c-5f05-b2bc-ea6355e01091"
+          },
+          {
+            "name": "Inventory YoY",
+            "expression": [
+              "DIVIDE ( [Inventory] - [Inventory PY], [Inventory PY] )"
+            ],
+            "formatString": "0.0%;-0.0%;0.0%",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "f5129e00-5631-5bfd-82e1-829c25c11496"
+          },
+          {
+            "name": "Sales YoY",
+            "expression": [
+              "DIVIDE ( [Sales] - [Sales PY], [Sales PY] )"
+            ],
+            "formatString": "0.0%;-0.0%;0.0%",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "c790c035-ce3a-5e67-966f-b8c15230462b"
+          },
+          {
+            "name": "Cost of sales YoY",
+            "expression": [
+              "DIVIDE ( [Cost of sales] - [Cost of sales PY], [Cost of sales PY] )"
+            ],
+            "formatString": "0.0%;-0.0%;0.0%",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "3c482393-707c-546c-be45-23d94cb2d201"
+          },
+          {
+            "name": "Inventory change",
+            "expression": [
+              "IF ( NOT ISBLANK ( [Inventory PY] ), [Inventory] - [Inventory PY] )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "0d321c03-ab5f-5fe1-9515-8ab53690f656"
+          },
+          {
+            "name": "Raw share",
+            "expression": [
+              "DIVIDE ( [Raw materials], [Inventory] )"
+            ],
+            "formatString": "0.0%;-0.0%;0.0%",
+            "displayFolder": "03 Inventory",
+            "lineageTag": "1c99afa1-85de-5205-9c5a-a7fb4c4ae43e"
+          },
+          {
+            "name": "Average inventory",
+            "expression": [
+              "IF ( NOT ISBLANK ( [Inventory PY] ), DIVIDE ( [Inventory] + [Inventory PY], 2 ) )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "03 Inventory",
+            "lineageTag": "66099aa4-6e1b-5ec2-9ae4-693526a45524"
+          },
+          {
+            "name": "Inventory turns",
+            "expression": [
+              "DIVIDE ( [Cost of sales], [Average inventory] )"
+            ],
+            "formatString": "0.00\"×\"",
+            "displayFolder": "03 Inventory",
+            "lineageTag": "3e5ab462-84c2-560d-b307-8856bb1c31d9"
+          },
+          {
+            "name": "Year days",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN IF ( NOT ISBLANK ( d ), DATEDIFF ( EDATE ( d, -12 ), d, DAY ) )"
+            ],
+            "formatString": "0",
+            "displayFolder": "04 Cash cycle",
+            "lineageTag": "c469851c-0eac-5087-9737-927a301c8696"
+          },
+          {
+            "name": "DIO",
+            "expression": [
+              "DIVIDE ( [Year days] * [Average inventory], [Cost of sales] )"
+            ],
+            "formatString": "0.0;-0.0;0.0",
+            "displayFolder": "04 Cash cycle",
+            "lineageTag": "463032a9-d393-52b7-822b-dd244d8d1c5e",
+            "description": "Days inventory outstanding. Uses opening and closing inventory."
+          },
+          {
+            "name": "DSO",
+            "expression": [
+              "VAR opening = [Trade AR PY]",
+              "RETURN IF ( NOT ISBLANK ( opening ),",
+              "    DIVIDE ( [Year days] * ( opening + [Trade AR] ), 2 * [Sales] )",
+              ")"
+            ],
+            "formatString": "0.0;-0.0;0.0",
+            "displayFolder": "04 Cash cycle",
+            "lineageTag": "f0c50e75-52f4-57bf-bc55-9947cc4a23f7",
+            "description": "Trade balances averaged across two year ends. Cost of sales proxies purchases for DPO."
+          },
+          {
+            "name": "DPO",
+            "expression": [
+              "VAR opening = [Trade AP PY]",
+              "RETURN IF ( NOT ISBLANK ( opening ),",
+              "    DIVIDE ( [Year days] * ( opening + [Trade AP] ), 2 * [Cost of sales] )",
+              ")"
+            ],
+            "formatString": "0.0;-0.0;0.0",
+            "displayFolder": "04 Cash cycle",
+            "lineageTag": "d90a2e26-70c3-5587-8989-d54881746737",
+            "description": "Trade balances averaged across two year ends. Cost of sales proxies purchases for DPO."
+          },
+          {
+            "name": "Cash cycle",
+            "expression": [
+              "IF ( NOT ISBLANK ( [DIO] ) && NOT ISBLANK ( [DSO] ) && NOT ISBLANK ( [DPO] ), [DIO] + [DSO] - [DPO] )"
+            ],
+            "formatString": "0.0;-0.0;0.0",
+            "displayFolder": "04 Cash cycle",
+            "lineageTag": "042f4727-34b2-54b4-83dc-b5094a470b18"
+          },
+          {
+            "name": "Trade working capital",
+            "expression": [
+              "[Inventory] + [Trade AR] - [Trade AP]"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "04 Cash cycle",
+            "lineageTag": "0af587db-a833-558b-9b3b-cf90e1e9a8d9",
+            "description": "Closing inventory plus trade receivables less trade payables, in EUR million."
+          },
+          {
+            "name": "DIO PY",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "RETURN IF ( NOT ISBLANK ( d ),",
+              "    CALCULATE ( CALCULATE ( [DIO], DATEADD ( 'Calendar'[Date], -1, YEAR ) ),",
+              "        REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d )",
+              ")"
+            ],
+            "formatString": "0.0;-0.0;0.0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "85632931-2b24-5feb-96b3-b03f84b6f0bf"
+          },
+          {
+            "name": "DIO change",
+            "expression": [
+              "IF ( NOT ISBLANK ( [DIO PY] ), [DIO] - [DIO PY] )"
+            ],
+            "formatString": "0.0;-0.0;0.0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "89bc4f4d-fb89-59c0-b636-3a14ac01c102"
+          },
+          {
+            "name": "Three year inventory mean",
+            "expression": [
+              "VAR d = MAX ( 'Annual'[period_end] )",
+              "VAR windowDates = DATESINPERIOD ( 'Calendar'[Date], d, -3, YEAR )",
+              "RETURN CALCULATE (",
+              "    IF ( COUNTROWS ( 'Annual' ) = 3, AVERAGE ( 'Annual'[stock_m] ) ),",
+              "    REMOVEFILTERS ( 'Calendar' ), windowDates",
+              ")"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "02 Year comparisons",
+            "lineageTag": "c9d9740d-30fd-5e07-abf7-5eae92bd3ff6"
+          },
+          {
+            "name": "Scenario days",
+            "expression": [
+              "SELECTEDVALUE ( 'Scenario'[Days saved], 3 )"
+            ],
+            "formatString": "0",
+            "displayFolder": "05 Scenario",
+            "lineageTag": "d2b7197c-c947-562c-8c8a-530e5a64a2db"
+          },
+          {
+            "name": "Cash sensitivity",
+            "expression": [
+              "DIVIDE ( [Cost of sales] * [Scenario days], [Year days] )"
+            ],
+            "formatString": "#,0.0",
+            "displayFolder": "05 Scenario",
+            "lineageTag": "4a9d3da3-7106-5b75-aa19-b30e3523075f",
+            "description": "Illustrative EUR million at constant annual cost of sales. No forecast or service-level assumption."
+          }
+        ]
+      },
+      {
+        "name": "Palm",
+        "lineageTag": "b174df76-c4bd-53be-9ce7-cbfe07bcb803",
+        "columns": [
+          {
+            "name": "period_end",
+            "dataType": "dateTime",
+            "sourceColumn": "period_end",
+            "lineageTag": "908b44e2-35a4-5355-a284-440cd7693136",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "oil_cert_pct",
+            "dataType": "double",
+            "sourceColumn": "oil_cert_pct",
+            "lineageTag": "3b4ad756-afef-547c-b45b-91d97a8069b5",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "trace_pct",
+            "dataType": "double",
+            "sourceColumn": "trace_pct",
+            "lineageTag": "be2d7eef-7b2b-55a7-afdc-a03fa6f3e0b1",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Report year",
+            "dataType": "string",
+            "sourceColumn": "Report year",
+            "lineageTag": "d300a6f8-e469-56eb-93d8-28ce41d24ee8",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Palm",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Connection = PostgreSQL.Database(ServerName, DatabaseName,",
+                "        [CreateNavigationProperties = false, CommandTimeout = #duration(0, 0, 5, 0)]),",
+                "    ViewData = Connection{[Schema = \"basf_scm\", Item = \"v_palm\"]}[Data],",
+                "    // Keep only analytic columns. URLs and audit fields remain in PostgreSQL.",
+                "    Projected = Table.SelectColumns(ViewData, {\"period_end\", \"oil_cert_pct\", \"trace_pct\"}),",
+                "    // M evaluates only the selected branch. This frozen copy comes from the tested SQL view.",
+                "    Snapshot = #table(",
+                "        {\"period_end\", \"oil_cert_pct\", \"trace_pct\"},",
+                "        {",
+                "            {#date(2020, 12, 31), 100.0, 95.0},",
+                "            {#date(2021, 12, 31), 100.0, 96.0},",
+                "            {#date(2022, 12, 31), 100.0, 97.0},",
+                "            {#date(2023, 12, 31), 100.0, 96.0},",
+                "            {#date(2024, 12, 31), 98.1, 97.0},",
+                "            {#date(2025, 12, 31), 79.2, 98.0}",
+                "        }),",
+                "    Input = if SourceMode = \"Snapshot\" then Snapshot else Projected,",
+                "    Typed = Table.TransformColumnTypes(Input, {{\"period_end\", type date}, {\"oil_cert_pct\", type number}, {\"trace_pct\", type number}}, \"en-US\"),",
+                "    Fractions = Table.TransformColumns(Typed, {",
+                "        {\"oil_cert_pct\", each _ / 100, type number},",
+                "        {\"trace_pct\", each _ / 100, type number}}),",
+                "    Result = Table.AddColumn(Fractions, \"Report year\", each Text.From(Date.Year([period_end]), \"en-US\"), type text)",
+                "in",
+                "    Result"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Certified oil",
+            "expression": [
+              "VAR d = MAX ( 'Palm'[period_end] )",
+              "RETURN CALCULATE ( MAX ( 'Palm'[oil_cert_pct] ), 'Palm'[period_end] = d )"
+            ],
+            "formatString": "0.0%;-0.0%;0.0%",
+            "displayFolder": "01 Global sourcing",
+            "lineageTag": "60edf5f0-d0df-5f2b-a18b-06e53dda2372"
+          },
+          {
+            "name": "Mill traceability",
+            "expression": [
+              "VAR d = MAX ( 'Palm'[period_end] )",
+              "RETURN CALCULATE ( MAX ( 'Palm'[trace_pct] ), 'Palm'[period_end] = d )"
+            ],
+            "formatString": "0.0%;-0.0%;0.0%",
+            "displayFolder": "01 Global sourcing",
+            "lineageTag": "7e6a0606-22c5-55c8-b993-51f3bdf4bccf"
+          },
+          {
+            "name": "Certification gap",
+            "expression": [
+              "IF ( NOT ISBLANK ( [Certified oil] ), 100 * ( 1 - [Certified oil] ) )"
+            ],
+            "formatString": "0.0\" pp\";-0.0\" pp\";0.0\" pp\"",
+            "displayFolder": "01 Global sourcing",
+            "lineageTag": "79a29df4-38ed-5bcd-947e-d9376fd23841"
+          },
+          {
+            "name": "Oil change",
+            "expression": [
+              "VAR d = MAX ( 'Palm'[period_end] )",
+              "VAR priorValue = CALCULATE ( [Certified oil], REMOVEFILTERS ( 'Calendar' ),",
+              "    REMOVEFILTERS ( 'Palm'[Report year] ), 'Calendar'[Date] = EDATE ( d, -12 ) )",
+              "RETURN IF ( NOT ISBLANK ( priorValue ) && NOT ISBLANK ( d ), 100 * ( [Certified oil] - priorValue ) )"
+            ],
+            "formatString": "0.0\" pp\";-0.0\" pp\";0.0\" pp\"",
+            "displayFolder": "01 Global sourcing",
+            "lineageTag": "5e09e219-6f41-5023-9a9e-b57c833fcfbe"
+          }
+        ]
+      },
+      {
+        "name": "Geography",
+        "lineageTag": "96b0a123-2639-5175-a453-d6069bfe2ef7",
+        "columns": [
+          {
+            "name": "State",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "lineageTag": "5a2e36af-2981-5b79-aff2-9adde2105d05",
+            "summarizeBy": "none",
+            "isKey": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Geography",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Connection = PostgreSQL.Database(ServerName, DatabaseName,",
+                "        [CreateNavigationProperties = false, CommandTimeout = #duration(0, 0, 5, 0)]),",
+                "    ViewData = Connection{[Schema = \"basf_scm\", Item = \"v_states\"]}[Data],",
+                "    // Keep only analytic columns. URLs and audit fields remain in PostgreSQL.",
+                "    Projected = Table.SelectColumns(ViewData, {\"state\"}),",
+                "    // M evaluates only the selected branch. This frozen copy comes from the tested SQL view.",
+                "    Snapshot = #table(",
+                "        {\"state\"},",
+                "        {",
+                "            {\"Negeri Sembilan\"},",
+                "            {\"Pulau Pinang\"},",
+                "            {\"Johor\"},",
+                "            {\"Kedah\"},",
+                "            {\"Kelantan\"},",
+                "            {\"Melaka\"},",
+                "            {\"Pahang\"},",
+                "            {\"Perak\"},",
+                "            {\"Sabah\"},",
+                "            {\"Sarawak\"},",
+                "            {\"Selangor\"},",
+                "            {\"Terengganu\"}",
+                "        }),",
+                "    Input = if SourceMode = \"Snapshot\" then Snapshot else Projected,",
+                "    Typed = Table.TransformColumnTypes(Input, {{\"state\", type text}}, \"en-US\"),",
+                "    Clean = Table.TransformColumns(Typed, {{\"state\", Text.Trim, type text}}),",
+                "    Result = Table.Distinct(Table.SelectRows(Clean, each [state] <> null and [state] <> \"\"))",
+                "in",
+                "    Result"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Mills",
+        "lineageTag": "ad63f450-0f8b-5153-aa60-94c285074f83",
+        "columns": [
+          {
+            "name": "period_end",
+            "dataType": "dateTime",
+            "sourceColumn": "period_end",
+            "lineageTag": "73b4ee8f-3a90-51a4-9892-61135854ba62",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "lineageTag": "39671f92-760f-52f3-aef2-624acc27c525",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Half",
+            "dataType": "string",
+            "sourceColumn": "half_label",
+            "lineageTag": "29d49977-8cbb-56c6-9e4d-0c9099252dbe",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "listed",
+            "dataType": "int64",
+            "sourceColumn": "listed",
+            "lineageTag": "15d7ce97-4d54-5265-aef3-f2fcb95984f4",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "certified",
+            "dataType": "int64",
+            "sourceColumn": "certified",
+            "lineageTag": "d6afe813-36c6-5692-ac39-a453c9c5820d",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Mills",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Connection = PostgreSQL.Database(ServerName, DatabaseName,",
+                "        [CreateNavigationProperties = false, CommandTimeout = #duration(0, 0, 5, 0)]),",
+                "    ViewData = Connection{[Schema = \"basf_scm\", Item = \"v_mills\"]}[Data],",
+                "    // Keep only analytic columns. URLs and audit fields remain in PostgreSQL.",
+                "    Projected = Table.SelectColumns(ViewData, {\"period_end\", \"state\", \"half_label\", \"listed\", \"certified\"}),",
+                "    // M evaluates only the selected branch. This frozen copy comes from the tested SQL view.",
+                "    Snapshot = #table(",
+                "        {\"period_end\", \"state\", \"half_label\", \"listed\", \"certified\"},",
+                "        {",
+                "            {#date(2025, 6, 30), \"Negeri Sembilan\", \"H1 2025\", 15, 5},",
+                "            {#date(2025, 6, 30), \"Pulau Pinang\", \"H1 2025\", 3, 1},",
+                "            {#date(2025, 6, 30), \"Johor\", \"H1 2025\", 68, 25},",
+                "            {#date(2025, 6, 30), \"Kedah\", \"H1 2025\", 6, 2},",
+                "            {#date(2025, 6, 30), \"Kelantan\", \"H1 2025\", 10, 2},",
+                "            {#date(2025, 6, 30), \"Melaka\", \"H1 2025\", 3, 1},",
+                "            {#date(2025, 6, 30), \"Pahang\", \"H1 2025\", 69, 22},",
+                "            {#date(2025, 6, 30), \"Perak\", \"H1 2025\", 47, 12},",
+                "            {#date(2025, 6, 30), \"Sabah\", \"H1 2025\", 129, 49},",
+                "            {#date(2025, 6, 30), \"Sarawak\", \"H1 2025\", 73, 6},",
+                "            {#date(2025, 6, 30), \"Selangor\", \"H1 2025\", 20, 5},",
+                "            {#date(2025, 6, 30), \"Terengganu\", \"H1 2025\", 13, 5},",
+                "            {#date(2025, 12, 31), \"Negeri Sembilan\", \"H2 2025\", 15, 5},",
+                "            {#date(2025, 12, 31), \"Pulau Pinang\", \"H2 2025\", 3, 1},",
+                "            {#date(2025, 12, 31), \"Johor\", \"H2 2025\", 67, 26},",
+                "            {#date(2025, 12, 31), \"Kedah\", \"H2 2025\", 6, 2},",
+                "            {#date(2025, 12, 31), \"Kelantan\", \"H2 2025\", 11, 2},",
+                "            {#date(2025, 12, 31), \"Melaka\", \"H2 2025\", 3, 1},",
+                "            {#date(2025, 12, 31), \"Pahang\", \"H2 2025\", 70, 24},",
+                "            {#date(2025, 12, 31), \"Perak\", \"H2 2025\", 47, 12},",
+                "            {#date(2025, 12, 31), \"Sabah\", \"H2 2025\", 129, 49},",
+                "            {#date(2025, 12, 31), \"Sarawak\", \"H2 2025\", 72, 6},",
+                "            {#date(2025, 12, 31), \"Selangor\", \"H2 2025\", 21, 5},",
+                "            {#date(2025, 12, 31), \"Terengganu\", \"H2 2025\", 14, 5}",
+                "        }),",
+                "    Input = if SourceMode = \"Snapshot\" then Snapshot else Projected,",
+                "    Typed = Table.TransformColumnTypes(Input, {{\"period_end\", type date}, {\"state\", type text}, {\"half_label\", type text}, {\"listed\", Int64.Type}, {\"certified\", Int64.Type}}, \"en-US\"),",
+                "    Clean = Table.TransformColumns(Typed, {{\"state\", Text.Trim, type text}}),",
+                "    Result = Table.SelectRows(Clean, each [listed] > 0 and [certified] >= 0 and [certified] <= [listed])",
+                "in",
+                "    Result"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Listed mills",
+            "expression": [
+              "VAR d = MAX ( 'Mills'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Mills'[listed] ), 'Mills'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Malaysia",
+            "lineageTag": "8dcfaf63-8540-5430-9a4f-d371e2b913e3"
+          },
+          {
+            "name": "Certified mills",
+            "expression": [
+              "VAR d = MAX ( 'Mills'[period_end] )",
+              "RETURN CALCULATE ( SUM ( 'Mills'[certified] ), 'Mills'[period_end] = d )"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Malaysia",
+            "lineageTag": "4ed13046-140c-5a3e-89a4-a47126c475eb"
+          },
+          {
+            "name": "Uncertified mills",
+            "expression": [
+              "[Listed mills] - [Certified mills]"
+            ],
+            "formatString": "#,0;(#,0);0",
+            "displayFolder": "01 Malaysia",
+            "lineageTag": "f8ed11c0-6d5e-5bd0-ad1b-5408daf0e3bc"
+          },
+          {
+            "name": "Certified share",
+            "expression": [
+              "DIVIDE ( [Certified mills], [Listed mills] )"
+            ],
+            "formatString": "0.0%;-0.0%;0.0%",
+            "displayFolder": "01 Malaysia",
+            "lineageTag": "f7d3fc11-d71c-5e2b-91fb-510db2e96f62",
+            "description": "Count weighted across selected states. Excludes purchase volume weighting."
+          },
+          {
+            "name": "Share change",
+            "expression": [
+              "VAR d = MAX ( 'Mills'[period_end] )",
+              "VAR prevDate = EOMONTH ( d, -6 )",
+              "VAR prevShare = CALCULATE ( [Certified share], REMOVEFILTERS ( 'Calendar' ),",
+              "    REMOVEFILTERS ( 'Mills'[Half] ), 'Calendar'[Date] = prevDate )",
+              "RETURN IF ( NOT ISBLANK ( prevShare ) && NOT ISBLANK ( d ), 100 * ( [Certified share] - prevShare ) )"
+            ],
+            "formatString": "0.00\" pp\";-0.00\" pp\";0.00\" pp\"",
+            "displayFolder": "01 Malaysia",
+            "lineageTag": "10b8c3ef-a17f-5173-a55b-e1c239889358"
+          }
+        ]
+      },
+      {
+        "name": "Scenario",
+        "lineageTag": "7ea5e6f6-16dc-5757-a58d-a59eb5d43fc1",
+        "columns": [
+          {
+            "name": "Days saved",
+            "dataType": "int64",
+            "sourceColumn": "Days saved",
+            "lineageTag": "1bc3f370-e12a-5565-8f73-a6878e7c37a8",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Scenario",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Options = #table({\"Days saved\"}, {{1}, {3}, {5}, {7}, {10}}),",
+                "    Result = Table.TransformColumnTypes(Options, {{\"Days saved\", Int64.Type}})",
+                "in",
+                "    Result"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "719ac9b0-933e-5ac3-ab6c-5eae89059946",
+        "fromTable": "Annual",
+        "fromColumn": "period_end",
+        "toTable": "Calendar",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "a1dc14c3-6dff-52f0-9fa3-cbea4c4c7c30",
+        "fromTable": "Palm",
+        "fromColumn": "period_end",
+        "toTable": "Calendar",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "9739765a-e22a-5860-b17c-14dfe52a569e",
+        "fromTable": "Mills",
+        "fromColumn": "period_end",
+        "toTable": "Calendar",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "4e6600d9-4617-5501-9236-f666121c0c3d",
+        "fromTable": "Mills",
+        "fromColumn": "state",
+        "toTable": "Geography",
+        "toColumn": "State",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "ServerName",
+        "kind": "m",
+        "expression": "\"localhost:5432\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "lineageTag": "a991986e-1a36-5de8-b994-d2f696eb9547"
+      },
+      {
+        "name": "DatabaseName",
+        "kind": "m",
+        "expression": "\"basf_scm\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "lineageTag": "d557b773-9390-55ba-8e8f-01dd769804f2"
+      },
+      {
+        "name": "SourceMode",
+        "kind": "m",
+        "expression": "\"PostgreSQL\" meta [IsParameterQuery=true, List={\"PostgreSQL\", \"Snapshot\"}, Type=\"Text\", IsParameterQueryRequired=true]",
+        "lineageTag": "b7e0f656-56b8-5567-8203-9867cc315f16"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"ServerName\", \"DatabaseName\", \"SourceMode\", \"Calendar\", \"Annual\", \"Palm\", \"Geography\", \"Mills\", \"Scenario\"]"
+      }
+    ]
+  }
+}

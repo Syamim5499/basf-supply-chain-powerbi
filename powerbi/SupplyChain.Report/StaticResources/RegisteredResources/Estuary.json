@@ -1,0 +1,31 @@
+{
+  "name": "Estuary",
+  "dataColors": [
+    "#007E72",
+    "#2A618C",
+    "#E5A348",
+    "#75BDB8",
+    "#774F88",
+    "#BB5D35",
+    "#2B4454",
+    "#9DC6DE"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#122F46",
+  "tableAccent": "#007E72",
+  "good": "#007E72",
+  "neutral": "#B78124",
+  "bad": "#BA502E",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#122F46"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#526D7A"
+    }
+  }
+}

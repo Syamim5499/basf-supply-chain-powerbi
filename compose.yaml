@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: basf_scm
+      POSTGRES_USER: scm_owner
+      POSTGRES_PASSWORD: ${SCM_PASSWORD:?Set SCM_PASSWORD first}
+    ports:
+      - "127.0.0.1:5432:5432"
+    working_dir: /project
+    volumes:
+      - basf_data:/var/lib/postgresql/data
+      - .:/project:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scm_owner -d basf_scm"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+volumes:
+  basf_data:

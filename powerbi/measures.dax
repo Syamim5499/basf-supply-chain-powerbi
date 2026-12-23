@@ -1,0 +1,190 @@
+// DAX Query View definitions. These measures already exist in the model.
+DEFINE
+    MEASURE 'Annual'[Inventory] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[stock_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Raw materials] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[raw_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Goods and WIP] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[goods_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Advances] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[advances_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Trade AR] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[ar_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Trade AP] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[ap_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Sales] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[sales_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Cost of sales] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Annual'[cogs_m] ), 'Annual'[period_end] = d )
+
+    MEASURE 'Annual'[Inventory PY] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN IF ( NOT ISBLANK ( d ),
+            CALCULATE (
+                CALCULATE ( [Inventory], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),
+                REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d
+            )
+        )
+
+    MEASURE 'Annual'[Trade AR PY] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN IF ( NOT ISBLANK ( d ),
+            CALCULATE (
+                CALCULATE ( [Trade AR], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),
+                REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d
+            )
+        )
+
+    MEASURE 'Annual'[Trade AP PY] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN IF ( NOT ISBLANK ( d ),
+            CALCULATE (
+                CALCULATE ( [Trade AP], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),
+                REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d
+            )
+        )
+
+    MEASURE 'Annual'[Sales PY] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN IF ( NOT ISBLANK ( d ),
+            CALCULATE (
+                CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),
+                REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d
+            )
+        )
+
+    MEASURE 'Annual'[Cost of sales PY] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN IF ( NOT ISBLANK ( d ),
+            CALCULATE (
+                CALCULATE ( [Cost of sales], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) ),
+                REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d
+            )
+        )
+
+    MEASURE 'Annual'[Inventory YoY] =
+        DIVIDE ( [Inventory] - [Inventory PY], [Inventory PY] )
+
+    MEASURE 'Annual'[Sales YoY] =
+        DIVIDE ( [Sales] - [Sales PY], [Sales PY] )
+
+    MEASURE 'Annual'[Cost of sales YoY] =
+        DIVIDE ( [Cost of sales] - [Cost of sales PY], [Cost of sales PY] )
+
+    MEASURE 'Annual'[Inventory change] =
+        IF ( NOT ISBLANK ( [Inventory PY] ), [Inventory] - [Inventory PY] )
+
+    MEASURE 'Annual'[Raw share] =
+        DIVIDE ( [Raw materials], [Inventory] )
+
+    MEASURE 'Annual'[Average inventory] =
+        IF ( NOT ISBLANK ( [Inventory PY] ), DIVIDE ( [Inventory] + [Inventory PY], 2 ) )
+
+    MEASURE 'Annual'[Inventory turns] =
+        DIVIDE ( [Cost of sales], [Average inventory] )
+
+    MEASURE 'Annual'[Year days] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN IF ( NOT ISBLANK ( d ), DATEDIFF ( EDATE ( d, -12 ), d, DAY ) )
+
+    MEASURE 'Annual'[DIO] =
+        DIVIDE ( [Year days] * [Average inventory], [Cost of sales] )
+
+    MEASURE 'Annual'[DSO] =
+        VAR opening = [Trade AR PY]
+        RETURN IF ( NOT ISBLANK ( opening ),
+            DIVIDE ( [Year days] * ( opening + [Trade AR] ), 2 * [Sales] )
+        )
+
+    MEASURE 'Annual'[DPO] =
+        VAR opening = [Trade AP PY]
+        RETURN IF ( NOT ISBLANK ( opening ),
+            DIVIDE ( [Year days] * ( opening + [Trade AP] ), 2 * [Cost of sales] )
+        )
+
+    MEASURE 'Annual'[Cash cycle] =
+        IF ( NOT ISBLANK ( [DIO] ) && NOT ISBLANK ( [DSO] ) && NOT ISBLANK ( [DPO] ), [DIO] + [DSO] - [DPO] )
+
+    MEASURE 'Annual'[Trade working capital] =
+        [Inventory] + [Trade AR] - [Trade AP]
+
+    MEASURE 'Annual'[DIO PY] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        RETURN IF ( NOT ISBLANK ( d ),
+            CALCULATE ( CALCULATE ( [DIO], DATEADD ( 'Calendar'[Date], -1, YEAR ) ),
+                REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Date] = d )
+        )
+
+    MEASURE 'Annual'[DIO change] =
+        IF ( NOT ISBLANK ( [DIO PY] ), [DIO] - [DIO PY] )
+
+    MEASURE 'Annual'[Three year inventory mean] =
+        VAR d = MAX ( 'Annual'[period_end] )
+        VAR windowDates = DATESINPERIOD ( 'Calendar'[Date], d, -3, YEAR )
+        RETURN CALCULATE (
+            IF ( COUNTROWS ( 'Annual' ) = 3, AVERAGE ( 'Annual'[stock_m] ) ),
+            REMOVEFILTERS ( 'Calendar' ), windowDates
+        )
+
+    MEASURE 'Annual'[Scenario days] =
+        SELECTEDVALUE ( 'Scenario'[Days saved], 3 )
+
+    MEASURE 'Annual'[Cash sensitivity] =
+        DIVIDE ( [Cost of sales] * [Scenario days], [Year days] )
+
+    MEASURE 'Palm'[Certified oil] =
+        VAR d = MAX ( 'Palm'[period_end] )
+        RETURN CALCULATE ( MAX ( 'Palm'[oil_cert_pct] ), 'Palm'[period_end] = d )
+
+    MEASURE 'Palm'[Mill traceability] =
+        VAR d = MAX ( 'Palm'[period_end] )
+        RETURN CALCULATE ( MAX ( 'Palm'[trace_pct] ), 'Palm'[period_end] = d )
+
+    MEASURE 'Palm'[Certification gap] =
+        IF ( NOT ISBLANK ( [Certified oil] ), 100 * ( 1 - [Certified oil] ) )
+
+    MEASURE 'Palm'[Oil change] =
+        VAR d = MAX ( 'Palm'[period_end] )
+        VAR priorValue = CALCULATE ( [Certified oil], REMOVEFILTERS ( 'Calendar' ),
+            REMOVEFILTERS ( 'Palm'[Report year] ), 'Calendar'[Date] = EDATE ( d, -12 ) )
+        RETURN IF ( NOT ISBLANK ( priorValue ) && NOT ISBLANK ( d ), 100 * ( [Certified oil] - priorValue ) )
+
+    MEASURE 'Mills'[Listed mills] =
+        VAR d = MAX ( 'Mills'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Mills'[listed] ), 'Mills'[period_end] = d )
+
+    MEASURE 'Mills'[Certified mills] =
+        VAR d = MAX ( 'Mills'[period_end] )
+        RETURN CALCULATE ( SUM ( 'Mills'[certified] ), 'Mills'[period_end] = d )
+
+    MEASURE 'Mills'[Uncertified mills] =
+        [Listed mills] - [Certified mills]
+
+    MEASURE 'Mills'[Certified share] =
+        DIVIDE ( [Certified mills], [Listed mills] )
+
+    MEASURE 'Mills'[Share change] =
+        VAR d = MAX ( 'Mills'[period_end] )
+        VAR prevDate = EOMONTH ( d, -6 )
+        VAR prevShare = CALCULATE ( [Certified share], REMOVEFILTERS ( 'Calendar' ),
+            REMOVEFILTERS ( 'Mills'[Half] ), 'Calendar'[Date] = prevDate )
+        RETURN IF ( NOT ISBLANK ( prevShare ) && NOT ISBLANK ( d ), 100 * ( [Certified share] - prevShare ) )
+
+EVALUATE
+SUMMARIZECOLUMNS ( 'Calendar'[Year], "Inventory EUR m", [Inventory], "YoY", [Inventory YoY], "DIO", [DIO], "DSO", [DSO], "DPO", [DPO], "Cycle days", [Cash cycle] )
+ORDER BY 'Calendar'[Year]

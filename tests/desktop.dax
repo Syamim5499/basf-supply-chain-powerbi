@@ -1,0 +1,35 @@
+// Run in DAX Query View after refresh. The final row should show 12168, 104.1, 111.4 and 372.3 when rounded.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Calendar'[Year],
+    "Stock EUR m", [Inventory],
+    "Stock PY", [Inventory PY],
+    "Stock YoY", [Inventory YoY],
+    "Days in year", [Year days],
+    "DIO", [DIO],
+    "DSO", [DSO],
+    "DPO", [DPO],
+    "CCC", [Cash cycle],
+    "Three day scenario", [Cash sensitivity]
+)
+ORDER BY 'Calendar'[Year]
+
+// Compare certified oil, the gap and traceability by reporting year.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Palm'[Report year],
+    "Oil", [Certified oil], "Change pp", [Oil change],
+    "Gap pp", [Certification gap], "Traceability", [Mill traceability]
+)
+ORDER BY 'Palm'[Report year]
+
+// H2 2025 should list 458 mills and 138 certified. Selangor should show 5 of 21.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Mills'[Half],
+    "Listed", [Listed mills], "Certified", [Certified mills],
+    "Share", [Certified share], "Change pp", [Share change],
+    "Selangor listed", CALCULATE ( [Listed mills], 'Geography'[State] = "Selangor" ),
+    "Selangor certified", CALCULATE ( [Certified mills], 'Geography'[State] = "Selangor" )
+)
+ORDER BY 'Mills'[Half]
