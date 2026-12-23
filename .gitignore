@@ -1,0 +1,10 @@
+.env
+**/.pbi/
+*.pbix
+*.pbit
+__pycache__/
+.venv/
+staging/
+.DS_Store
+*.log
+*.local
