@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BASF supply chain | Interactive dashboard</title>
+<meta name="description" content="Explore BASF inventory, cash conversion, global palm sourcing and Malaysian mill certification with interactive filters and CSV export.">
+<meta property="og:title" content="BASF supply chain dashboard">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://syamim5499.github.io/basf-supply-chain-powerbi/inventory.png">
+<meta property="og:description" content="Explore a decade of inventory and working capital trends, palm sourcing and 2025 mill disclosures in Malaysia.">
+<meta property="og:url" content="https://syamim5499.github.io/basf-supply-chain-powerbi/">
+<link rel="canonical" href="https://syamim5499.github.io/basf-supply-chain-powerbi/">
+<meta name="theme-color" content="#0e2d40">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f1f5f6;color:#102f42;font-variant-numeric:tabular-nums;line-height:1.4}
+header{background:#0e2d40;color:white}header>div,nav>div,main,footer{max-width:1420px;margin:auto;padding:0 3.6%}
+header>div{min-height:70px;display:flex;align-items:center;gap:12px}
+header span{font-weight:600;font-size:19px;letter-spacing:-.35px}
+mark{font-size:11px;letter-spacing:1.4px;background:none;color:#addad4;text-transform:uppercase;margin-left:10px;border-left:1px solid #4a6977;padding-left:22px}
+button,select{font:inherit;color:inherit;cursor:pointer}button{border:none;background:none}button:focus-visible,select:focus-visible,svg [tabindex]:focus-visible{outline:3px solid #e4a343;outline-offset:2px}
+#info{margin-left:auto;color:#edf5f5;font-size:13px;display:flex;align-items:center;gap:7px;padding:9px;border-radius:5px}#info:hover{background:#2c4a5c}
+nav{background:white;border-bottom:1px solid #d7e1e5}nav>div{display:flex;align-items:stretch;gap:30px;overflow:auto}
+nav button{font-weight:600;color:#536e7d;font-size:14px;padding:15px 2px 12px;white-space:nowrap;border-bottom:3px solid transparent}
+button[aria-current=page]{border-color:#008679;color:#007369}nav button:hover{color:#008678}
+main{padding-top:24px}h1,h2,h3,p{margin:0}h1{font-weight:660;letter-spacing:-1px;font-size:30px;line-height:1.2}h2{font-size:17px;letter-spacing:-.3px}p,small{color:#516b79;font-size:13px}h1+p{margin-top:5px}
+.head,.row,.sel{display:flex;gap:12px;align-items:center;justify-content:space-between}.head{margin-bottom:20px;flex-wrap:wrap}.filters{display:flex;flex-wrap:wrap;gap:12px}label{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:550;color:#435e6e}
+select{border:1px solid #cddadd;border-radius:7px;padding:10px 30px 10px 12px;font-weight:600;color:#123348;background:white}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:0 0 16px}
+.metric,.panel{background:white;border:1px solid #dfe8ea;border-radius:12px;box-shadow:0 2px 2px #0a273503}
+.metric{padding:16px 20px 15px;position:relative}
+.metric>span{font-size:13px;color:#466170;font-weight:600}.metric b{display:block;font-weight:600;font-size:clamp(26px,2.45vw,37px);letter-spacing:-1.1px;margin:5px 0 4px;line-height:1.18}
+.metric small{font-size:12.5px;display:block}.metric:first-child{background:#006f65;border-color:#006f65;color:white}.metric:first-child span,.metric:first-child small{color:#d2f2ed}
+.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:16px;margin-bottom:16px}.panel{min-width:0;padding:20px 22px}.panel h2+p{margin-top:3px}
+.leg{display:flex;gap:16px;min-height:24px;flex-wrap:wrap;font-size:12px;color:#405767;align-items:center;margin:7px 0 6px}.leg span{display:flex;align-items:center;gap:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.chart{width:100%;height:auto;overflow:visible;display:block}.chart text{font:12px "Segoe UI",Arial,sans-serif;fill:#587181}.chart .strong{fill:#10334b;font-weight:600}
+.chart [role=button]{cursor:pointer}.chart [role=button]:hover rect.hov,.chart [role=button]:focus rect.hov{fill:rgba(0,130,118,.09)}
+.tip{position:fixed;z-index:10;background:#102f42;color:white;padding:10px 14px;border-radius:6px;box-shadow:0 5px 15px #122e4929;pointer-events:none;font-size:13px;white-space:pre;line-height:1.6}
+.take{background:#e0f1ec;border-left:4px solid #008477;border-radius:0 7px 7px 0;padding:13px 18px;line-height:1.5;font-size:14px;margin-bottom:16px;color:#254b53}
+.take b{color:#00675d;margin-right:9px}
+.twrap{overflow:auto;margin:13px -22px -10px}.tablehead{display:flex;align-items:center;gap:16px;justify-content:space-between}.tablehead button{color:#006f65;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}
+th{background:#f3f7f8;color:#4e6877;font-weight:600}th,td{padding:9px 15px;border-bottom:1px solid #e3ecee}th:first-child,td:first-child{text-align:left;padding-left:22px;font-weight:600}td:last-child,th:last-child{padding-right:22px}tr:last-child td{border:0}tbody tr[tabindex]{cursor:pointer}tbody tr.selrow,tbody tr:hover{background:#eaf7f4}
+footer{font-size:12px;color:#58717e;padding-top:18px;padding-bottom:28px}a{color:#007366;text-decoration:underline;text-underline-offset:3px}dialog{max-width:min(610px,92vw);border:none;border-radius:14px;padding:26px 30px;color:#123348}dialog::backdrop{background:#0926368c}dialog p{margin:13px 0;font-size:14px}dialog h2{font-size:21px}dialog button{font-size:24px}dialog a{font-size:13px;margin:4px 0;display:block}
+.bars{display:grid;gap:7px;margin:9px 0 0}.bar{display:grid;grid-template-columns:116px 1fr 33px;gap:9px;align-items:center;text-align:left;font-size:12px;padding:2px 0}.bar em{height:14px;display:flex;border-radius:2px;overflow:hidden}.bar i{display:inline-block}.bar strong{text-align:right}.bar:hover,.bar.focus{color:#006e62;font-weight:650}.mgrid{grid-template-columns:1fr 1.18fr}.mgrid th,.mgrid td{padding:8px 10px}.mgrid th:first-child,.mgrid td:first-child{padding-left:20px}.mgrid td:last-child,.mgrid th:last-child{padding-right:20px}.mgrid table{font-size:12px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.chart{max-height:320px}.metric b{font-size:31px}header span{font-size:17px}mark{display:none}.head{align-items:flex-start}main{padding-top:18px}}
+@media(max-width:620px){.metric{padding:13px 11px}.metric b{font-size:25px}.metric small,.metric>span{font-size:11.5px}.metrics,.grid{gap:10px;margin-bottom:10px}h1{font-size:25px}nav>div{gap:17px}nav button{font-size:13px}header>div{gap:7px;min-height:60px}#info{font-size:12px;padding:4px}#info svg{display:none}header span{font-size:15px}.panel{padding:15px}.twrap{margin:12px -15px -6px}.take{font-size:13px}.leg{gap:8px;font-size:11px}.bar{grid-template-columns:106px 1fr 25px}.head{margin-bottom:14px}label{font-size:12px}select{padding:7px}h2{font-size:16px}.filters{gap:7px}.tablehead button{font-size:12px}.chart text{font-size:13px}}
+@media print{header,nav,button,#info{display:none}.panel,.metric,.take{break-inside:avoid}body{print-color-adjust:exact}main{padding:0}}
+</style>
+</head>
+<body>
+<header><div>
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 11 17 5 29 12 29 25 17 31 6 24Z M6 11 17 18 29 12M17 18V31" fill="none" stroke="#68d7c5" stroke-width="2.3" stroke-linejoin="round"/><circle cx="17" cy="18" r="3.3" fill="white"/><circle cx="29" cy="12" r="3.3" fill="white"/></svg>
+<span>BASF supply chain</span><mark>Independent case study</mark><button id="info"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="7"/><path d="M8 7v5M8 4v1.4" stroke-width="1.6"/></svg>Sources &amp; methods</button>
+</div></header>
+<nav aria-label="Report pages"><div id="tabs"></div></nav>
+<main id="out"></main>
+<footer>Independent analysis of BASF public reports &nbsp;·&nbsp; PostgreSQL snapshot &nbsp;·&nbsp; <a href="https://github.com/Syamim5499/basf-supply-chain-powerbi" target="_blank" rel="noopener">Power BI project and SQL on GitHub ↗</a></footer>
+<dialog id="about"><div class="row"><h2>Sources &amp; methods</h2><button id="close" aria-label="Close">×</button></div>
+<p>The annual series pairs current and comparative columns from BASF reports for 2017, 2019, 2021, 2023 and 2025. It uses restated comparatives where shown. Changes in business scope may affect comparisons. The 2023 components differ from the reported total by €1m due to rounding.</p>
+<p>Inventory days, receivable days and payable days use the average opening and closing balance, actual calendar days and annual cost of sales, revenue and cost of sales respectively. Payables use a proxy for purchases. FY2016 is the opening baseline. Every figure is in EUR millions unless stated otherwise.</p>
+<p>The Roundtable on Sustainable Palm Oil (RSPO) certification share of oil purchases differs in scope from the percentage of the global palm footprint traceable to a mill. The latter includes primary derivatives. Malaysia counts are unweighted, potential links in supplier disclosures.</p>
+<p id="links"></p></dialog>
+<div class="tip" id="tip" hidden></div>
+<script>
+const DATA={"years":[{"period_end":"2016-12-31","sales_m":57550,"cogs_m":39265,"stock_m":10005,"raw_m":3107,"goods_m":6808,"advances_m":90,"ar_m":10952,"ap_m":4610,"report_year":2017,"fy":2016,"working_capital_m":16347,"prior_stock_m":null,"avg_stock_m":null,"avg_ar_m":null,"avg_ap_m":null,"days_in_year":null,"stock_yoy":null,"turns":null,"dio":null,"dso":null,"dpo":null,"ccc":null},{"period_end":"2017-12-31","sales_m":64475,"cogs_m":43929,"stock_m":10303,"raw_m":3255,"goods_m":6979,"advances_m":69,"ar_m":11190,"ap_m":4971,"report_year":2017,"fy":2017,"working_capital_m":16522,"prior_stock_m":10005,"avg_stock_m":10154.0,"avg_ar_m":11071.0,"avg_ap_m":4790.5,"days_in_year":365,"stock_yoy":0.02978510744627686,"turns":4.32627535946425,"dio":84.36818502583715,"dso":62.67413726250485,"dpo":39.803603542079266,"ccc":107.23871874626273},{"period_end":"2018-12-31","sales_m":60220,"cogs_m":42914,"stock_m":12166,"raw_m":3541,"goods_m":8507,"advances_m":118,"ar_m":10665,"ap_m":5122,"report_year":2019,"fy":2018,"working_capital_m":17709,"prior_stock_m":10303,"avg_stock_m":11234.5,"avg_ar_m":10927.5,"avg_ap_m":5046.5,"days_in_year":365,"stock_yoy":0.18082112006211784,"turns":3.819840669366683,"dio":95.55372372652282,"dso":66.23277150448357,"dpo":42.92241459663513,"ccc":118.86408063437125},{"period_end":"2019-12-31","sales_m":59316,"cogs_m":43061,"stock_m":11223,"raw_m":3379,"goods_m":7742,"advances_m":102,"ar_m":9093,"ap_m":5087,"report_year":2019,"fy":2019,"working_capital_m":15229,"prior_stock_m":12166,"avg_stock_m":11694.5,"avg_ar_m":9879.0,"avg_ap_m":5104.5,"days_in_year":365,"stock_yoy":-0.07751109649843826,"turns":3.682158279533114,"dio":99.1266459209029,"dso":60.79025895205341,"dpo":43.26751584960869,"ccc":116.64938902334762},{"period_end":"2020-12-31","sales_m":59149,"cogs_m":44040,"stock_m":10010,"raw_m":3105,"goods_m":6784,"advances_m":121,"ar_m":9466,"ap_m":5291,"report_year":2021,"fy":2020,"working_capital_m":14185,"prior_stock_m":11223,"avg_stock_m":10616.5,"avg_ar_m":9279.5,"avg_ap_m":5189.0,"days_in_year":366,"stock_yoy":-0.10808161810567585,"turns":4.148259784298027,"dio":88.22976839237057,"dso":57.41934774890531,"dpo":43.12384196185286,"ccc":102.52527417942302},{"period_end":"2021-12-31","sales_m":78598,"cogs_m":58801,"stock_m":13868,"raw_m":4414,"goods_m":9337,"advances_m":117,"ar_m":11942,"ap_m":7826,"report_year":2021,"fy":2021,"working_capital_m":17984,"prior_stock_m":10010,"avg_stock_m":11939.0,"avg_ar_m":10704.0,"avg_ap_m":6558.5,"days_in_year":365,"stock_yoy":0.3854145854145854,"turns":4.925119356730044,"dio":74.10987908368905,"dso":49.70813506705005,"dpo":40.711084845495826,"ccc":83.10692930524328},{"period_end":"2022-12-31","sales_m":87327,"cogs_m":66260,"stock_m":16028,"raw_m":5255,"goods_m":10686,"advances_m":87,"ar_m":12055,"ap_m":8434,"report_year":2023,"fy":2022,"working_capital_m":19649,"prior_stock_m":13868,"avg_stock_m":14948.0,"avg_ar_m":11998.5,"avg_ap_m":8130.0,"days_in_year":365,"stock_yoy":0.1557542543986155,"turns":4.4327000267594325,"dio":82.34258979776638,"dso":50.15003950668178,"dpo":44.78493812254754,"ccc":87.70769118190061},{"period_end":"2023-12-31","sales_m":68902,"cogs_m":52200,"stock_m":13876,"raw_m":4543,"goods_m":9257,"advances_m":75,"ar_m":10414,"ap_m":6741,"report_year":2023,"fy":2023,"working_capital_m":17549,"prior_stock_m":16028,"avg_stock_m":14952.0,"avg_ar_m":11234.5,"avg_ap_m":7587.5,"days_in_year":365,"stock_yoy":-0.13426503618667332,"turns":3.491171749598716,"dio":104.54942528735633,"dso":59.5134030942498,"dpo":53.054358237547895,"ccc":111.00847014405824},{"period_end":"2024-12-31","sales_m":61444,"cogs_m":46225,"stock_m":13681,"raw_m":4602,"goods_m":8980,"advances_m":99,"ar_m":10393,"ap_m":6923,"report_year":2025,"fy":2024,"working_capital_m":17151,"prior_stock_m":13876,"avg_stock_m":13778.5,"avg_ar_m":10403.5,"avg_ap_m":6832.0,"days_in_year":366,"stock_yoy":-0.014053041222254252,"turns":3.3548644627499367,"dio":109.09531638723634,"dso":61.969940108065884,"dpo":54.0943645213629,"ccc":116.97089197393933},{"period_end":"2025-12-31","sales_m":59657,"cogs_m":45298,"stock_m":12168,"raw_m":4201,"goods_m":7857,"advances_m":110,"ar_m":8325,"ap_m":5484,"report_year":2025,"fy":2025,"working_capital_m":15009,"prior_stock_m":13681,"avg_stock_m":12924.5,"avg_ar_m":9359.0,"avg_ap_m":6203.5,"days_in_year":365,"stock_yoy":-0.11059133104305241,"turns":3.5048164339045997,"dio":104.14240143052673,"dso":57.26126020416716,"dpo":49.98625767142037,"ccc":111.41740396327351}],"palm":[{"fy":2020,"gap":0.0,"oil_cert_pct":100.0,"trace_pct":95.0},{"fy":2021,"gap":0.0,"oil_cert_pct":100.0,"trace_pct":96.0},{"fy":2022,"gap":0.0,"oil_cert_pct":100.0,"trace_pct":97.0},{"fy":2023,"gap":0.0,"oil_cert_pct":100.0,"trace_pct":96.0},{"fy":2024,"gap":1.9,"oil_cert_pct":98.1,"trace_pct":97.0},{"fy":2025,"gap":20.8,"oil_cert_pct":79.2,"trace_pct":98.0}],"mills":[{"state":"Negeri Sembilan","listed":15,"certified":5,"half_label":"H1 2025"},{"state":"Pulau Pinang","listed":3,"certified":1,"half_label":"H1 2025"},{"state":"Johor","listed":68,"certified":25,"half_label":"H1 2025"},{"state":"Kedah","listed":6,"certified":2,"half_label":"H1 2025"},{"state":"Kelantan","listed":10,"certified":2,"half_label":"H1 2025"},{"state":"Melaka","listed":3,"certified":1,"half_label":"H1 2025"},{"state":"Pahang","listed":69,"certified":22,"half_label":"H1 2025"},{"state":"Perak","listed":47,"certified":12,"half_label":"H1 2025"},{"state":"Sabah","listed":129,"certified":49,"half_label":"H1 2025"},{"state":"Sarawak","listed":73,"certified":6,"half_label":"H1 2025"},{"state":"Selangor","listed":20,"certified":5,"half_label":"H1 2025"},{"state":"Terengganu","listed":13,"certified":5,"half_label":"H1 2025"},{"state":"Negeri Sembilan","listed":15,"certified":5,"half_label":"H2 2025"},{"state":"Pulau Pinang","listed":3,"certified":1,"half_label":"H2 2025"},{"state":"Johor","listed":67,"certified":26,"half_label":"H2 2025"},{"state":"Kedah","listed":6,"certified":2,"half_label":"H2 2025"},{"state":"Kelantan","listed":11,"certified":2,"half_label":"H2 2025"},{"state":"Melaka","listed":3,"certified":1,"half_label":"H2 2025"},{"state":"Pahang","listed":70,"certified":24,"half_label":"H2 2025"},{"state":"Perak","listed":47,"certified":12,"half_label":"H2 2025"},{"state":"Sabah","listed":129,"certified":49,"half_label":"H2 2025"},{"state":"Sarawak","listed":72,"certified":6,"half_label":"H2 2025"},{"state":"Selangor","listed":21,"certified":5,"half_label":"H2 2025"},{"state":"Terengganu","listed":14,"certified":5,"half_label":"H2 2025"}],"urls":{"2025 inventory note":"https://report.basf.com/2025/en/financial-statements/notes/inventories.html","2025 balance sheet":"https://report.basf.com/2025/en/financial-statements/balance-sheet.html","2025 income statement":"https://report.basf.com/2025/en/financial-statements/statement-of-income.html","2021 raw materials":"https://report.basf.com/2021/en/managements-report/sustainability-along-the-value-chain/responsible-procurement/raw-materials.html","2023 raw materials":"https://report.basf.com/2023/en/combined-managements-report/environmental-social-governance/environmental/raw-materials.html","2025 biodiversity and sourcing":"https://report.basf.com/2025/en/combined-managements-report/consolidated-sustainability-statement/environment/e4-biodiversity-and-ecosystems.html","2025 first-half mill list":"https://care360.basf.com/dam/jcr:cab1cd82-3899-4c63-906f-dad122ba664a/care360/de/sustainable-palm-oil/BASF-Mill-LIst-H1-2025-send-public.pdf?vid=VW0VTqMOTZ0bkqKf4WJCkL5IeF5hUAVV","2025 second-half mill list":"https://care360.basf.com/dam/jcr:92530cf4-daec-4cc7-a70f-6a653e25aea9/care360/de/sustainable-palm-oil/BASF-Mill-LIst-H2-2025-send-public.pdf?vid=f26WR8wPaysQWiBkisJIkWtSpKz7gzQj"}}, $=s=>document.querySelector(s), out=$('#out'),tip=$('#tip');
+const {years,palm,mills,urls}=DATA,teal='#008578',blue='#244e70',gold='#e3a345',slate='#7396ab';
+const routes=['inventory','cash-cycle','palm-sourcing','malaysia-mills'];
+const pageFromUrl=()=>Math.max(0,routes.indexOf(location.hash.slice(1)));
+let page=pageFromUrl(),fy=2025,py=2025,days=3,half='H2 2025',state='All states',csvOut=[];
+const fmt=(v,d=0)=>v==null?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),pct=v=>v==null?'—':fmt(v,1)+'%',money=v=>'€'+fmt(v)+'m',signed=(v,k=1)=>v==null?'—':(v>0?'+':'')+fmt(v,k),diff=(v,unit='')=>v==null?'Opening baseline':signed(v)+unit+' vs prior year';
+function filters(name,id,items,val){return '<label>'+name+'<select id="'+id+'">'+items.map(a=>'<option '+(a==val?'selected':'')+'>'+a+'</option>').join('')+'</select></label>'}
+function head(t,p,c){return '<div class="head"><div><h1>'+t+'</h1><p>'+p+'</p></div><div class="filters">'+c+'</div></div>'}
+function metrics(items){return '<div class="metrics">'+items.map(([a,b,c])=>'<section class="metric"><span>'+a+'</span><b>'+b+'</b><small>'+c+'</small></section>').join('')+'</div>'}
+function panel(t,sub,g,leg=[]){return '<section class="panel"><h2>'+t+'</h2><p>'+sub+'</p><div class="leg">'+leg.map(([c,l])=>'<span><i style="background:'+c+'"></i>'+l+'</span>').join('')+'</div>'+g+'</section>'}
+function tbl(title,cols,rows,sel,attr='year'){
+ csvOut=[cols,...rows];
+ return '<section class="panel"><div class="tablehead"><h2>'+title+'</h2><button id="csv"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg>Export CSV</button></div><div class="twrap"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]==sel?'selrow':'')+'" tabindex="0" data-'+attr+'="'+r[0]+'">'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>'
+}
+function note(t,b){return '<div class="take"><b>'+t+'</b>'+b+'</div>'}
+function plot(data,series,ticks,kind,year,W,unit=''){
+ const H=W>580?244:235,left=45,right=14,bottom=31,top=20,w=W-left-right,h=H-top-bottom,dx=w/data.length,lo=ticks[0],hi=ticks.at(-1);
+ const xx=i=>left+(i+.5)*dx,yy=v=>top+h-(v-lo)/(hi-lo)*h;
+ let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Select a year to update metrics">';
+ function line(x,y,a,b,c){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'"/>'}
+ function label(x,y,t,h='',a='middle'){return '<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" class="'+h+'">'+t+'</text>'}
+ function rect(x,y,a,b,c,r=0,cl=''){return '<rect x="'+x+'" y="'+y+'" width="'+a+'" height="'+b+'" fill="'+c+'" rx="'+r+'" class="'+cl+'"/>'}
+ ticks.forEach(v=>{s+=line(left,yy(v),W-right,yy(v),'#e3ebee')+label(left-9,yy(v)+4,(v>=1000?fmt(v):v)+unit,'','end')});
+ data.forEach((a,i)=>{if(a.fy==year)s+=rect(xx(i)-dx*.43,top-10,dx*.86,h+16,'#e8f5f1',5)});
+ if(kind==='line'){
+  series.forEach(([k,l,c])=>{
+   const pts=data.map((a,i)=>a[k]==null?'':xx(i)+','+yy(a[k])).filter(Boolean).join(' ');
+   s+='<polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+   data.forEach((a,i)=>{if(a[k]!=null){s+='<circle cx="'+xx(i)+'" cy="'+yy(a[k])+'" fill="'+(a.fy==year?c:'white')+'" r="'+(a.fy==year?5:3.7)+'" stroke="'+c+'" stroke-width="2"/>';if(a.fy==year&&series.length==1)s+=label(xx(i),yy(a[k])-12,fmt(a[k],1)+unit,'strong')}})
+  })
+ } else {
+  data.forEach((a,i)=>{let acc=0;series.forEach(([k,l,c])=>{s+=rect(xx(i)-dx*.27,yy(acc+a[k]),dx*.54,yy(acc)-yy(acc+a[k]),c,1.3);acc+=a[k]});if(a.fy==year||data.length<8)s+=label(xx(i),yy(acc)-8,fmt(a.stock_m??acc,data.length<8?1:0),'strong')})
+ }
+ data.forEach((a,i)=>{
+ const txt=a.fy+'&#10;'+series.map(([k,l,c])=>l+'   '+(a[k]==null?'—':fmt(a[k],kind=='line'||data.length<8?1:0)+unit)).join('&#10;');
+ s+=label(xx(i),H-7,a.fy,a.fy==year?'strong':'')+'<g tabindex="0" role="button" aria-label="'+txt+'" data-year="'+a.fy+'" data-tip="'+txt+'">'+rect(xx(i)-dx*.5,0,dx,H,'transparent',4,'hov')+'</g>'
+ });return s+'</svg>'
+}
+function annual(){
+ const a=years.find(x=>x.fy==fy),b=years.find(x=>x.fy==fy-1),has=b?.dio!=null;
+ let f=filters('Fiscal year','fy',[...years].reverse().map(x=>x.fy),fy);
+ const rows=[...years].reverse();
+ if(page===0){
+ const change=(x)=>x===0?'were flat':(x>0?'rose by ':'fell by ')+money(Math.abs(x));
+ const sub=b?signed(a.stock_yoy*100)+'% vs '+b.fy:'Opening baseline';
+ const A=[['goods_m','Goods & WIP',teal],['raw_m','Raw materials',blue],['advances_m','Advances',gold]],B=[['dio','Inventory days',teal]];
+ return head('Inventory performance','BASF Group   /   FY2016–2025   ·   Select a year in either chart to update the figures.',f)+metrics([
+ ['Closing inventory',money(a.stock_m),sub],['Raw materials',money(a.raw_m),pct(100*a.raw_m/a.stock_m)+' of inventory'],['Days in inventory',fmt(a.dio,1),has?diff(a.dio-b.dio,' days'):'Needs a prior-year comparison'],['Inventory turnover',a.turns?fmt(a.turns,2)+'×':'—',has?signed(a.turns-b.turns,2)+'× vs prior year':'Cost of sales ÷ average stock']])+
+ '<div class="grid">'+panel('Inventory composition','Year-end balances, €m',plot(years,A,[0,4000,8000,12000,16000,20000],'bar',fy,660),A.map(x=>[x[2],x[1]]))+panel('Days inventory outstanding','Average stock at the annual cost of sales rate',plot(years.slice(1),B,[60,75,90,105,120],'line',fy,505),[[teal,'Days']])+'</div>'+
+ (b?note('FY'+fy+' movement', 'Total inventory '+change(a.stock_m-b.stock_m)+'. Goods, work in progress and merchandise '+change(a.goods_m-b.goods_m)+', raw materials '+change(a.raw_m-b.raw_m)+' and advances '+change(a.advances_m-b.advances_m)+'.'):note('Opening year','FY2016 provides the starting balances for calculating FY2017 turnover and cycle days.'))+
+ tbl('Inventory detail',['Year','Stock (€m)','Goods & WIP','Raw materials','Advances','YoY','Days','Turns'],rows.map(v=>[v.fy,fmt(v.stock_m),fmt(v.goods_m),fmt(v.raw_m),fmt(v.advances_m),v.stock_yoy==null?'—':pct(v.stock_yoy*100),fmt(v.dio,1),fmt(v.turns,2)]),fy)
+ }
+ f+=filters('Days saved','days',[1,3,5,7,10],days);
+ const L=[['dio','Inventory',teal],['dso','Receivables',blue],['dpo','Payables',gold]],B=[['ccc','Cash cycle',teal]];
+ return head('Working capital and cash cycle','BASF Group   /   FY2016–2025   ·   Cost of sales approximates purchases for payable days.',f)+metrics([['Trade working capital',money(a.working_capital_m),b?signed(a.working_capital_m-b.working_capital_m,0)+'m vs prior year':'Opening balance'],['Cash conversion cycle',a.ccc?fmt(a.ccc,1)+' days':'—',has?diff(a.ccc-b.ccc,' days'):'Inventory + collection − payment'],['Collection period',a.dso?fmt(a.dso,1)+' days':'—','Trade receivables ÷ daily sales'],['Payment period',a.dpo?fmt(a.dpo,1)+' days':'—','Trade payables ÷ daily costs']])+
+ '<div class="grid">'+panel('Operating cycle components','Average of opening and closing balances, days',plot(years.slice(1),L,[20,45,70,95,120],'line',fy,660),L.map(x=>[x[2],x[1]]))+panel('Cash conversion cycle','Inventory days + collection days − payment days',plot(years.slice(1),B,[60,80,100,120,140],'line',fy,505),[[teal,'Days']])+'</div>'+
+ note('Scenario  ·  €'+fmt(a.cogs_m*days/(a.days_in_year||366),1)+'m','Reducing inventory by '+days+' day'+(days===1?'':'s')+' at the FY'+fy+' cost rate would lower average stock by this amount. This illustration assumes steady demand and unit cost.')+
+ tbl('Working capital detail',['Year','Stock (€m)','Trade AR','Trade AP','Trade WC','DIO','DSO','DPO','Cycle days'],rows.map(v=>[v.fy,...['stock_m','ar_m','ap_m','working_capital_m'].map(c=>fmt(v[c])),...['dio','dso','dpo','ccc'].map(c=>fmt(v[c],1))]),fy)
+}
+function sourcing(){
+ const a=palm.find(x=>x.fy==py),b=palm.find(x=>x.fy==py-1),L=[['oil_cert_pct','Certified oil',teal],['trace_pct','Traceable footprint',blue]],B=[['gap','Gap to 100%',gold]];
+ return head('Global palm sourcing','BASF Group   /   FY2020–2025   ·   Certification and traceability cover different products.',filters('Reporting year','py',palm.map(a=>a.fy).reverse(),py))+metrics([['Certified purchases',pct(a.oil_cert_pct),'Palm oil and palm kernel oil'],['Annual change',b?signed(a.oil_cert_pct-b.oil_cert_pct)+' pp':'—','Percentage points vs prior year'],['Certification gap',fmt(a.gap,1)+' pp','Against the 100% target'],['Mill traceability','≈'+fmt(a.trace_pct)+'%','Includes primary derivatives']])+
+ '<div class="grid">'+panel('Certification and traceability','Share of the respective global volumes',plot(palm,L,[70,80,90,100],'line',py,660,'%'),L.map(x=>[x[2],x[1]]))+panel('Distance from target','Percentage points below 100% certified oil',plot(palm,B,[0,6,12,18,24],'bar',py,505),[[gold,'Percentage points']])+'</div>'+
+ note('Sourcing priority','BASF attributed its FY2025 certification shortfall to limited certified palm kernel oil supply. Check suppliers’ certified capacity separately from their ability to trace origins.')+
+ tbl('Sourcing detail',['Year','Certified oil','Annual change (pp)','Gap (pp)','Traceable to mill'],palm.map((v,i)=>[v.fy,pct(v.oil_cert_pct),i?signed(v.oil_cert_pct-palm[i-1].oil_cert_pct):'—',fmt(v.gap,1),pct(v.trace_pct)]).reverse(),py)
+}
+function malaysia(){
+ const a=mills.filter(m=>m.half_label===half).sort((x,y)=>y.listed-x.listed||x.state.localeCompare(y.state));
+ const sum=(h,key)=>mills.filter(m=>m.half_label===h&&(state==='All states'||state===m.state)).reduce((s,m)=>s+m[key],0);
+ const n=sum(half,'listed'),cert=sum(half,'certified'),prior=100*sum('H1 2025','certified')/sum('H1 2025','listed');
+ const bar='<div class="bars">'+a.map(m=>'<button class="bar '+(state==m.state?'focus':'')+'" data-state="'+m.state+'" data-tip="'+m.state+'&#10;Certified   '+m.certified+'&#10;Uncertified   '+(m.listed-m.certified)+'"><span>'+m.state+'</span><em style="width:'+(100*m.listed/a[0].listed)+'%"><i style="background:'+teal+';width:'+(100*m.certified/m.listed)+'%"></i><i style="background:#b9d2dc;flex:1"></i></em><strong>'+m.listed+'</strong></button>').join('')+'</div>';
+ return head('Malaysia palm oil mills','BASF supplier lists   /   Potential links only   ·   Select a state to update the four metrics.',filters('Period','half',['H1 2025','H2 2025'],half)+filters('State','state',['All states',...a.map(x=>x.state).sort()],state))+metrics([['Listed mills',n,state+'  ·  '+half],['RSPO certified',cert,'Reported in the selected half'],['Uncertified mills',n-cert,'Without RSPO certification'],['Certified share',pct(100*cert/n),half=='H1 2025'?'Count-weighted baseline':signed(100*cert/n-prior,2)+' pp vs H1']])+
+ '<div class="grid mgrid">'+panel('Mills by state','Potentially linked mills, '+half,bar,[[teal,'Certified'],['#b9d2dc','Uncertified']])+tbl('State detail',['State','Listed','Certified','Uncertified','Share'],a.map(m=>[m.state,m.listed,m.certified,m.listed-m.certified,pct(100*m.certified/m.listed)]),state,'state')+'</div>'+note('List changes across Malaysia','Between the two 2025 lists, 4 mill IDs appeared, 2 dropped out and 3 continuing mills moved to certified status. These lists cannot establish purchases from specific mills.')
+}
+function draw(){
+ document.title=['Inventory','Cash cycle','Palm sourcing','Malaysia mills'][page]+' | BASF supply chain';
+ tip.hidden=true;$('#tabs').innerHTML=['Inventory','Cash cycle','Palm sourcing','Malaysia mills'].map((l,i)=>'<button data-page="'+i+'" '+(i===page?'aria-current="page"':'')+'>'+l+'</button>').join('');
+ out.innerHTML=page<2?annual():page===2?sourcing():malaysia();
+ $('#csv').onclick=()=>{const str=csvOut.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/csv;charset=utf-8'}));a.download=['inventory','cash-cycle','palm-sourcing','mills-'+half.replace(' ','-')][page]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+}
+document.addEventListener('change',e=>{const f=e.target.id,v=e.target.value;if(f==='fy')fy=+v;if(f==='py')py=+v;if(f==='days')days=+v;if(f==='half')half=v;if(f==='state')state=v;draw();document.getElementById(f)?.focus()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-year],[data-state],[data-page]');if(!t)return;const d=t.dataset;if(d.page!=null){
+ page=+d.page;
+ if(location.hash!=='#'+routes[page])location.hash=routes[page];
+}if(d.year!=null){if(page===2)py=+d.year;else fy=+d.year}if(d.state!=null)state=state===d.state?'All states':d.state;draw()});
+document.addEventListener('keydown',e=>{if(e.target.matches('tr[tabindex],g[tabindex]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('pointermove',e=>{let g=e.target.closest('[data-tip]');tip.hidden=!g;if(!g)return;tip.textContent=g.dataset.tip;tip.style.left=Math.min(innerWidth-tip.offsetWidth-15,e.clientX+15)+'px';tip.style.top=Math.max(4,Math.min(innerHeight-tip.offsetHeight-8,e.clientY+17))+'px'});
+document.addEventListener('scroll',()=>tip.hidden=true);
+window.addEventListener('hashchange',()=>{const next=pageFromUrl();if(next!==page){page=next;draw()}});
+
+$('#links').innerHTML=Object.entries(urls).map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>').join('');
+$('#info').onclick=()=>$('#about').showModal();$('#close').onclick=()=>$('#about').close();draw()
+</script></body></html>

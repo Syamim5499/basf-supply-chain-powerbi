@@ -1,12 +1,27 @@
 # BASF supply chain | Power BI and PostgreSQL
 
+### [Open the interactive dashboard ↗](https://syamim5499.github.io/basf-supply-chain-powerbi/)
+
+[Inventory](https://syamim5499.github.io/basf-supply-chain-powerbi/#inventory) · [Cash cycle](https://syamim5499.github.io/basf-supply-chain-powerbi/#cash-cycle) · [Palm sourcing](https://syamim5499.github.io/basf-supply-chain-powerbi/#palm-sourcing) · [Malaysia mills](https://syamim5499.github.io/basf-supply-chain-powerbi/#malaysia-mills)
+
 **Which inventory categories tied up less cash in 2025, and where did certified palm sourcing fall short?** This independent case study uses BASF's annual reports and supplier disclosures to investigate both questions. It covers FY2016–2025, the latest ten complete fiscal years in the study, and two 2025 disclosures for Malaysia.
 
-[Open the Power BI project](powerbi/SupplyChain.pbip) · [Downloadable interactive preview](docs/BASF-Supply-Chain.html) · [DAX measures](powerbi/measures.dax) · [Power Query](powerbi/queries) · [PostgreSQL](sql) · [Sources and methods](docs/methods.md)
+[![Open the interactive dashboard. Inventory trends, composition and days outstanding.](docs/inventory.png)](https://syamim5499.github.io/basf-supply-chain-powerbi/#inventory)
 
-![Inventory page of the interactive PostgreSQL snapshot preview](docs/inventory.png)
+**Click the image to explore the dashboard in your browser.** Choose a year, test a change in inventory days, filter by Malaysian state or export a table as CSV. The web version uses a PostgreSQL snapshot and works without Power BI Desktop or a sign-in.
 
-*The image shows the companion HTML preview. Download the repository and open the HTML locally to explore the SQL results. The editable Power BI report has its own layout and slicers.*
+<details>
+<summary>Preview the three other views on GitHub</summary>
+
+[![Cash cycle and inventory sensitivity](docs/cash-cycle.png)](https://syamim5499.github.io/basf-supply-chain-powerbi/#cash-cycle)
+
+[![Palm sourcing and traceability](docs/palm-sourcing.png)](https://syamim5499.github.io/basf-supply-chain-powerbi/#palm-sourcing)
+
+[![Malaysian mill certification by state](docs/malaysia-mills.png)](https://syamim5499.github.io/basf-supply-chain-powerbi/#malaysia-mills)
+
+</details>
+
+[Power BI project](powerbi/SupplyChain.pbip) · [DAX measures](powerbi/measures.dax) · [Power Query](powerbi/queries) · [PostgreSQL](sql) · [Sources and methods](docs/methods.md)
 
 ## What the data shows
 
@@ -33,7 +48,7 @@ Download the whole repository and extract it to a short path such as `C:\BI\basf
 .\scripts\start.ps1
 ```
 
-**Offline.** Open [BASF-Supply-Chain.html](docs/BASF-Supply-Chain.html) in a browser for four interactive views with CSV export. To work offline in Power BI Desktop, open the project and set `SourceMode` to `Snapshot` under **Transform data → Edit parameters** before refreshing. The bundled M tables contain the checked SQL results. This mode stays fixed when PostgreSQL changes.
+**Offline.** Open [docs/index.html](docs/index.html) in a browser for four interactive views with CSV export. To work offline in Power BI Desktop, open the project and set `SourceMode` to `Snapshot` under **Transform data → Edit parameters** before refreshing. The bundled M tables contain the checked SQL results. This mode stays fixed when PostgreSQL changes.
 
 ### 2. Import into Power BI Desktop on Windows
 
